@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic Profile Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Animated Mesh / Dark Gradient Backdrop */
+        #bgLayer {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: linear-gradient(135deg, #090d16 0%, #17153b 45%, #2e1065 100%);
+            background-size: cover;
+            background-position: center;
+            transition: background 0.4s ease;
+        }
+        html:not(.dark) #bgLayer {
+            background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #fdf2f8 100%);
+        }
+        #bgOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            background: rgba(9, 13, 22, 0.35);
+            transition: background 0.3s ease;
+        }
+        html:not(.dark) #bgOverlay {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Glassmorphism Card */
+        .glass {
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.35);
+        }
+        html:not(.dark) .glass {
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.08);
+        }
+
+        .glass-subtle {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        html:not(.dark) .glass-subtle {
+            background: rgba(15, 23, 42, 0.04);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        /* Animated ambient blobs */
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -25px) scale(1.08); }
+        }
+        .blob-1 { animation: floatBlob 14s ease-in-out infinite; }
+        .blob-2 { animation: floatBlob 18s ease-in-out infinite reverse; }
+
+        /* Equalizer animation for active music track */
+        @keyframes eqBar {
+            0%, 100% { height: 22%; }
+            50% { height: 100%; }
+        }
+        .eq-bar {
+            width: 3px;
+            border-radius: 9999px;
+            background: #22c55e;
+            height: 25%;
+        }
+        .playing .eq-bar:nth-child(1) { animation: eqBar 0.75s ease-in-out infinite; }
+        .playing .eq-bar:nth-child(2) { animation: eqBar 0.55s ease-in-out infinite 0.15s; }
+        .playing .eq-bar:nth-child(3) { animation: eqBar 0.85s ease-in-out infinite 0.3s; }
+        .playing .eq-bar:nth-child(4) { animation: eqBar 0.65s ease-in-out infinite 0.1s; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+
+        /* Scrubber slider */
+        input[type="range"].scrubber {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            border-radius: 9999px;
+            background: rgba(148, 163, 184, 0.3);
+            cursor: pointer;
+        }
+        input[type="range"].scrubber::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+        }
+    </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300 relative overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+
+    <!-- Dynamic Background & Mesh Blobs -->
+    <div id="bgLayer"></div>
+    <div class="fixed inset-0 pointer-events-none -z-[1] overflow-hidden">
+        <div class="blob-1 absolute -top-24 -left-24 w-96 h-96 rounded-full bg-indigo-500/25 blur-3xl"></div>
+        <div class="blob-2 absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-fuchsia-500/20 blur-3xl"></div>
+        <div class="blob-1 absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl"></div>
+    </div>
+    <div id="bgOverlay"></div>
+
+    <!-- Minimal Top Bar (No Aesthetic Button) -->
+    <header class="sticky top-0 z-30 w-full px-4 pt-3 pb-2">
+        <div class="max-w-5xl mx-auto glass rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="navHandle" class="font-bold text-sm tracking-tight truncate">@alex.vibes</span>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Theme Toggle -->
+                <button id="themeToggle" type="button" class="p-2 rounded-xl glass-subtle hover:border-indigo-400/50 transition active:scale-95" aria-label="Toggle light/dark mode" title="Toggle Light/Dark">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-indigo-600"></i>
+                </button>
+                <!-- Share Button -->
+                <button id="shareBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold glass-subtle hover:border-indigo-400/50 transition active:scale-95">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Share</span>
+                </button>
+                <!-- Single Edit Profile Button -->
+                <button id="editProfileBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/25 transition active:scale-95">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>Edit Profile</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 pt-4 pb-16 space-y-6">
+
+        <!-- Hero Profile Card -->
+        <section class="glass rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-6">
+                <div class="relative shrink-0 self-start sm:self-center">
+                    <img id="profileAvatar" src="https://placehold.co/240x240/6366f1/ffffff?text=AR" alt="Avatar"
+                         onerror="this.src='https://placehold.co/240x240/6366f1/ffffff?text=ME'"
+                         class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover border-2 border-indigo-400/60 shadow-xl bg-indigo-500">
+                </div>
+
+                <div class="flex-1 min-w-0 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 id="profileName" class="text-2xl sm:text-3xl font-extrabold tracking-tight truncate">Your Name</h1>
+                        <span id="profileTagline" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25">
+                            Status not set
+                        </span>
+                    </div>
+                    <p id="profileBio" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                        No bio yet. Click Edit Profile to tell people about yourself.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500 dark:text-slate-400 pt-0.5">
+                        <span class="inline-flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400"></i>
+                            <span id="profileLocation">Location not set</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <i data-lucide="at-sign" class="w-3.5 h-3.5 text-fuchsia-500 dark:text-fuchsia-400"></i>
+                            <span id="profileHandleText">username</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Number Card (Visibility Controlled) -->
+        <section id="contactCard" class="glass rounded-3xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                        <i data-lucide="phone" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Contact Number</div>
+                        <div id="displayPhone" class="text-lg sm:text-xl font-bold tracking-tight truncate">+63 912 345 6789</div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="copyPhoneBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold glass-subtle hover:border-indigo-400/50 transition active:scale-95">
+                        <i data-lucide="copy" class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400"></i> Copy
+                    </button>
+                    <a id="callBtn" href="tel:+639123456789" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition active:scale-95">
+                        <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Call
+                    </a>
+                    <a id="smsBtn" href="sms:+639123456789" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold glass-subtle hover:border-indigo-400/50 transition active:scale-95">
+                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i> SMS
+                    </a>
+                    <a id="whatsappBtn" href="https://wa.me/639123456789" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold glass-subtle hover:border-emerald-400/50 transition active:scale-95">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-500"></i> WhatsApp
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Media & Games Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Social Media -->
+            <section class="lg:col-span-6 glass rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="p-2 rounded-xl bg-fuchsia-500/15 text-fuchsia-500 dark:text-fuchsia-400">
+                            <i data-lucide="link-2" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-lg font-bold tracking-tight">Social Media</h2>
+                    </div>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Click icon to copy</span>
+                </div>
+                <div id="socialsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </section>
+
+            <!-- Games I Play -->
+            <section class="lg:col-span-6 glass rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="p-2 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
+                            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-lg font-bold tracking-tight">Games I Play</h2>
+                    </div>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Tap tag to copy</span>
+                </div>
+                <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </section>
+        </div>
+
+        <!-- Bottom Row: Spotify Music Player (1 Main + 4 Underneath) & Top 5 Artists -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Music / Spotify Section -->
+            <section class="lg:col-span-7 glass rounded-3xl p-6 space-y-5 relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/25">
+                            <i data-lucide="music" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold tracking-tight leading-none">Now Playing</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Spotify Rotation • 1 Main + 4 Queue</p>
+                        </div>
+                    </div>
+                    <!-- Equalizer Bars -->
+                    <div id="mainEqualizer" class="flex items-end gap-1 h-5 px-2">
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                    </div>
+                </div>
+
+                <!-- MAIN PLAYER -->
+                <div class="rounded-2xl p-4 glass-subtle flex flex-col sm:flex-row gap-4 items-center">
+                    <img id="mainTrackCover" src="https://placehold.co/240x240/1db954/ffffff?text=♪" alt="Album Cover"
+                         onerror="this.src='https://placehold.co/240x240/1db954/ffffff?text=♪'"
+                         class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover shadow-lg shrink-0 bg-emerald-600/30">
+
+                    <div class="flex-1 w-full min-w-0 space-y-3 text-center sm:text-left">
+                        <div class="min-w-0">
+                            <h3 id="mainTrackTitle" class="text-lg sm:text-xl font-extrabold tracking-tight truncate">Salvatore</h3>
+                            <p id="mainTrackArtist" class="text-sm text-slate-500 dark:text-slate-300 truncate">Lana Del Rey</p>
+                        </div>
+
+                        <!-- Scrubber Progress Bar -->
+                        <div class="space-y-1">
+                            <input id="trackScrubber" type="range" min="0" max="100" value="0" class="w-full scrubber">
+                            <div class="flex justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                <span id="timeElapsed">0:00</span>
+                                <span id="timeDuration">4:41</span>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="flex items-center justify-center sm:justify-between gap-2 pt-0.5">
+                            <div class="flex items-center gap-2">
+                                <button id="prevTrackBtn" type="button" class="p-2 rounded-full glass-subtle hover:border-emerald-400/50 transition active:scale-90" title="Previous track">
+                                    <i data-lucide="skip-back" class="w-4 h-4"></i>
+                                </button>
+                                <button id="playPauseBtn" type="button" class="w-11 h-11 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/30 transition active:scale-95" title="Play / Pause">
+                                    <i id="playPauseIcon" data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+                                </button>
+                                <button id="nextTrackBtn" type="button" class="p-2 rounded-full glass-subtle hover:border-emerald-400/50 transition active:scale-90" title="Next track">
+                                    <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <a id="mainSpotifyLink" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">Open in Spotify</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 MORE TRACKS UNDERNEATH -->
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">Up Next / Rotation</div>
+                    <div id="queueTracksList" class="grid grid-cols-1 gap-2"></div>
+                </div>
+            </section>
+
+            <!-- Top 5 Artists Section -->
+            <section class="lg:col-span-5 glass rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-fuchsia-500/20 text-fuchsia-500 dark:text-fuchsia-400 flex items-center justify-center">
+                            <i data-lucide="mic-2" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold tracking-tight leading-none">Top 5 Artists</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">All-time favorites</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="topArtistsList" class="space-y-2.5"></div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pt-2">
+            Personal Profile Hub • All changes save locally in your browser.
+        </footer>
+    </main>
+
+    <!-- Edit Profile Modal (Draft-based with Cancel / Discard) -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-sm">
+        <div class="bg-slate-900 text-slate-100 border border-white/15 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/10">
+                <div>
+                    <h2 class="text-lg font-bold flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-indigo-400"></i>
+                        Edit Profile
+                    </h2>
+                    <p class="text-[11px] text-slate-400">Edits are temporary until you click Save Changes.</p>
+                </div>
+                <button id="modalCloseX" type="button" class="p-2 rounded-xl hover:bg-white/10 transition" aria-label="Close and discard">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Tabs -->
+            <div class="flex items-center gap-1.5 px-5 sm:px-6 pt-3 pb-2 border-b border-white/10 overflow-x-auto">
+                <button type="button" data-tab="profile" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i> Profile & Phone
+                </button>
+                <button type="button" data-tab="aesthetic" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+                    <i data-lucide="palette" class="w-3.5 h-3.5"></i> Aesthetic / Background
+                </button>
+                <button type="button" data-tab="socials-games" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+                    <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> Socials & Games
+                </button>
+                <button type="button" data-tab="music-artists" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+                    <i data-lucide="music" class="w-3.5 h-3.5"></i> Music & Top 5
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-6 text-sm flex-1">
+
+                <!-- TAB 1: Profile & Phone -->
+                <div id="panel-profile" class="tab-panel space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Display Name</label>
+                            <input id="dName" type="text" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Handle</label>
+                            <input id="dHandle" type="text" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Tagline / Status Badge</label>
+                            <input id="dTagline" type="text" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Location</label>
+                            <input id="dLocation" type="text" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Avatar Image URL</label>
+                            <input id="dAvatar" type="url" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Bio</label>
+                            <textarea id="dBio" rows="2" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Phone Number Block -->
+                    <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-400/25 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                                <i data-lucide="phone" class="w-3.5 h-3.5"></i> Phone / Contact Number
+                            </label>
+                            <label class="flex items-center gap-2 text-xs cursor-pointer">
+                                <input id="dShowPhone" type="checkbox" class="w-4 h-4 accent-indigo-500 rounded">
+                                <span>Publicly visible</span>
+                            </label>
+                        </div>
+                        <input id="dPhone" type="tel" placeholder="+63 912 345 6789" class="w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-white/15 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <!-- TAB 2: Aesthetic / Background (Inside Edit Profile only) -->
+                <div id="panel-aesthetic" class="tab-panel hidden space-y-5">
+                    <!-- 7 Curated Presets -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400">Curated Aesthetic Presets</h3>
+                            <span id="activePresetLabel" class="text-[11px] font-semibold text-slate-400">Midnight Cyber</span>
+                        </div>
+                        <div id="presetGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                    </div>
+
+                    <!-- Custom Wallpaper Upload / URL -->
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-fuchsia-400">Custom Background Image</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                            <input id="dBgUrl" type="url" placeholder="Paste image URL (https://...)" class="sm:col-span-8 px-3 py-2 rounded-xl bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <label class="sm:col-span-4 cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Image
+                                <input id="dBgFile" type="file" accept="image/*" class="hidden">
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <span>Tip: Uploaded images save directly in your browser.</span>
+                            <button type="button" id="clearBgBtn" class="text-rose-400 hover:underline font-semibold">Clear Image</button>
+                        </div>
+                    </div>
+
+                    <!-- Sliders: Blur & Dimness -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span>Background Blur</span>
+                                <span id="dBlurVal" class="font-mono text-indigo-400">18px</span>
+                            </div>
+                            <input id="dBlur" type="range" min="0" max="40" value="18" class="w-full accent-indigo-500 cursor-pointer">
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span>Background Dimness</span>
+                                <span id="dDimVal" class="font-mono text-indigo-400">35%</span>
+                            </div>
+                            <input id="dDim" type="range" min="0" max="85" value="35" class="w-full accent-indigo-500 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Accent Color & Glass Mode -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-semibold">Accent Color</div>
+                                <div class="text-[11px] text-slate-400">Buttons & highlights</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="dAccentHex" class="text-xs font-mono text-slate-300">#6366f1</span>
+                                <input id="dAccent" type="color" value="#6366f1" class="w-9 h-9 rounded-xl bg-transparent border border-white/20 cursor-pointer">
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-semibold">Glass Mode</div>
+                                <div class="text-[11px] text-slate-400">Dark or Light cards</div>
+                            </div>
+                            <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-950/60 border border-white/10">
+                                <button type="button" id="glassDarkBtn" class="px-3 py-1 rounded-lg text-xs font-semibold transition">Dark</button>
+                                <button type="button" id="glassLightBtn" class="px-3 py-1 rounded-lg text-xs font-semibold transition">Light</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Socials & Games -->
+                <div id="panel-socials-games" class="tab-panel hidden space-y-6">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-fuchsia-400">Social Media Links</h3>
+                            <button id="addSocialBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Social
+                            </button>
+                        </div>
+                        <div id="draftSocialsList" class="space-y-2"></div>
+                    </div>
+
+                    <div class="space-y-2.5 border-t border-white/10 pt-5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Favorite Games</h3>
+                            <button id="addGameBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Game
+                            </button>
+                        </div>
+                        <div id="draftGamesList" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Music & Top 5 Artists -->
+                <div id="panel-music-artists" class="tab-panel hidden space-y-6">
+                    <div class="space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Spotify Tracks (Track #1 = Main Player, #2–#5 = Queue)</h3>
+                        <div id="draftTracksList" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="space-y-2.5 border-t border-white/10 pt-5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-fuchsia-400">Top 5 Artists</h3>
+                        <div id="draftArtistsList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer with Prominent Cancel / Discard -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-6 py-4 border-t border-white/10 bg-slate-950/70">
+                <button id="discardBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+                    Cancel / Discard
+                </button>
+                <button id="saveChangesBtn" type="button" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/25 transition">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-950/95 text-white border border-white/15 text-xs font-semibold shadow-2xl flex items-center gap-2 opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastText">Saved!</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'aesthetic_profile_hub_v3';
+
+        const AESTHETIC_PRESETS = [
+            { id: 'midnight-cyber', name: 'Midnight Cyber', bg: 'linear-gradient(135deg, #090d16 0%, #17153b 45%, #2e1065 100%)', accent: '#6366f1', mode: 'dark', blur: 18, dim: 35 },
+            { id: 'dreamy-pastel', name: 'Dreamy Pastel', bg: 'linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #ccfbf1 100%)', accent: '#a855f7', mode: 'light', blur: 16, dim: 20 },
+            { id: 'cozy-matcha', name: 'Cozy Matcha', bg: 'linear-gradient(135deg, #ecfccb 0%, #d1fae5 50%, #fef3c7 100%)', accent: '#10b981', mode: 'light', blur: 14, dim: 20 },
+            { id: 'sunset-vaporwave', name: 'Sunset Vaporwave', bg: 'linear-gradient(135deg, #2e1065 0%, #be185d 50%, #f97316 100%)', accent: '#f472b6', mode: 'dark', blur: 20, dim: 30 },
+            { id: 'minimalist-noir', name: 'Minimalist Noir', bg: 'linear-gradient(135deg, #09090b 0%, #18181b 50%, #27272a 100%)', accent: '#a1a1aa', mode: 'dark', blur: 12, dim: 40 },
+            { id: 'ocean-breeze', name: 'Ocean Breeze', bg: 'linear-gradient(135deg, #0f172a 0%, #0369a1 50%, #0d9488 100%)', accent: '#38bdf8', mode: 'dark', blur: 18, dim: 30 },
+            { id: 'y2k-starlight', name: 'Y2K Starlight', bg: 'linear-gradient(135deg, #1e1b4b 0%, #4c1d95 45%, #831843 100%)', accent: '#e879f9', mode: 'dark', blur: 22, dim: 28 }
+        ];
+
+        const DEFAULT_STATE = {
+            profile: {
+                name: 'Your Name',
+                handle: '@username',
+                tagline: 'Status not set',
+                bio: 'No bio yet. Click Edit Profile to add a short intro about yourself.',
+                location: 'Location not set',
+                avatar: 'https://placehold.co/240x240/334155/94a3b8?text=?',
+                phone: 'Not set yet',
+                showPhone: true,
+                bgUrl: ''
+            },
+            aesthetic: {
+                presetId: 'midnight-cyber',
+                gradient: 'linear-gradient(135deg, #090d16 0%, #17153b 45%, #2e1065 100%)',
+                bgUrl: '',
+                blur: 18,
+                dim: 35,
+                accent: '#6366f1',
+                mode: 'dark'
+            },
+            socials: [
+                { platform: 'Instagram', handle: '@not_set', url: '', icon: 'instagram', color: 'from-pink-500 to-orange-400' },
+                { platform: 'TikTok', handle: '@not_set', url: '', icon: 'music-2', color: 'from-cyan-400 to-fuchsia-500' },
+                { platform: 'Discord', handle: 'Not linked yet', url: '', icon: 'message-circle', color: 'from-indigo-500 to-violet-600' },
+                { platform: 'YouTube', handle: 'No channel yet', url: '', icon: 'youtube', color: 'from-red-500 to-rose-600' }
+            ],
+            games: [
+                { title: 'Game #1', rank: 'Unranked', platform: 'Platform', tag: 'Add your ID' },
+                { title: 'Game #2', rank: 'Unranked', platform: 'Platform', tag: 'Add your ID' },
+                { title: 'Game #3', rank: 'Unranked', platform: 'Platform', tag: 'Add your ID' },
+                { title: 'Game #4', rank: 'Unranked', platform: 'Platform', tag: 'Add your ID' }
+            ],
+            tracks: [
+                { title: 'No track selected', artist: 'Unknown Artist', duration: '0:00', cover: 'https://placehold.co/200x200/334155/94a3b8?text=♪', url: 'https://open.spotify.com' },
+                { title: 'Track #2', artist: 'Add in Edit Profile', duration: '0:00', cover: 'https://placehold.co/200x200/334155/94a3b8?text=2', url: 'https://open.spotify.com' },
+                { title: 'Track #3', artist: 'Add in Edit Profile', duration: '0:00', cover: 'https://placehold.co/200x200/334155/94a3b8?text=3', url: 'https://open.spotify.com' },
+                { title: 'Track #4', artist: 'Add in Edit Profile', duration: '0:00', cover: 'https://placehold.co/200x200/334155/94a3b8?text=4', url: 'https://open.spotify.com' },
+                { title: 'Track #5', artist: 'Add in Edit Profile', duration: '0:00', cover: 'https://placehold.co/200x200/334155/94a3b8?text=5', url: 'https://open.spotify.com' }
+            ],
+            artists: [
+                { rank: 1, name: 'Unknown Artist', genre: 'Genre not set', photo: 'https://placehold.co/150x150/334155/94a3b8?text=?', url: 'https://open.spotify.com' },
+                { rank: 2, name: 'Unknown Artist', genre: 'Genre not set', photo: 'https://placehold.co/150x150/334155/94a3b8?text=?', url: 'https://open.spotify.com' },
+                { rank: 3, name: 'Unknown Artist', genre: 'Genre not set', photo: 'https://placehold.co/150x150/334155/94a3b8?text=?', url: 'https://open.spotify.com' },
+                { rank: 4, name: 'Unknown Artist', genre: 'Genre not set', photo: 'https://placehold.co/150x150/334155/94a3b8?text=?', url: 'https://open.spotify.com' },
+                { rank: 5, name: 'Unknown Artist', genre: 'Genre not set', photo: 'https://placehold.co/150x150/334155/94a3b8?text=?', url: 'https://open.spotify.com' }
+            ]
+        };
+
+        let savedState = loadState();
+        let draftState = null; // Temporary copy for Edit Modal
+
+        // Music player state
+        let activeTrackIndex = 0;
+        let isPlaying = false;
+        let progressSeconds = 0;
+        let progressTimer = null;
+        let audioCtx = null;
+        let ambientInterval = null;
+
+        function deepClone(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+                        aesthetic: { ...DEFAULT_STATE.aesthetic, ...(parsed.aesthetic || {}) },
+                        socials: Array.isArray(parsed.socials) ? parsed.socials : deepClone(DEFAULT_STATE.socials),
+                        games: Array.isArray(parsed.games) ? parsed.games : deepClone(DEFAULT_STATE.games),
+                        tracks: Array.isArray(parsed.tracks) && parsed.tracks.length === 5 ? parsed.tracks : deepClone(DEFAULT_STATE.tracks),
+                        artists: Array.isArray(parsed.artists) && parsed.artists.length === 5 ? parsed.artists : deepClone(DEFAULT_STATE.artists)
+                    };
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+            return deepClone(DEFAULT_STATE);
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+            } catch (e) {
+                showToast('Could not save to local storage');
+            }
+        }
+
+        function esc(str) {
+            const d = document.createElement('div');
+            d.textContent = str ?? '';
+            return d.innerHTML;
+        }
+
+        function getSocialIconSvg(platform, iconName) {
+            const key = `${platform || ''} ${iconName || ''}`.toLowerCase();
+            if (key.includes('instagram') || key.includes('ig')) {
+                return `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>`;
+            }
+            if (key.includes('youtube') || key.includes('yt')) {
+                return `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"></path></svg>`;
+            }
+            if (key.includes('tiktok')) {
+                return `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true"><path d="M19.6 6.1a4.8 4.8 0 0 1-3-1.1V15a6.5 6.5 0 1 1-5.6-6.4v3.4a3.1 3.1 0 1 0 2.2 3V2h3.4a4.8 4.8 0 0 0 3 4.1z"></path></svg>`;
+            }
+            if (key.includes('discord')) {
+                return `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3a13.7 13.7 0 0 0-.6 1.3 18.3 18.3 0 0 0-5.6 0A13.7 13.7 0 0 0 8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9-.2 13.5.2 18a20 20 0 0 0 6 3 15 15 0 0 0 1.3-2.1 12.8 12.8 0 0 1-2-.9l.5-.4a14.2 14.2 0 0 0 12.6 0l.5.4a12.8 12.8 0 0 1-2 .9 15 15 0 0 0 1.3 2.1 20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.5-13.6zM8 15.3c-1.2 0-2.2-1.1-2.2-2.5s1-2.5 2.2-2.5 2.2 1.1 2.2 2.5-1 2.5-2.2 2.5zm8 0c-1.2 0-2.2-1.1-2.2-2.5s1-2.5 2.2-2.5 2.2 1.1 2.2 2.5-1 2.5-2.2 2.5z"></path></svg>`;
+            }
+            return `<i data-lucide="${esc(iconName || 'link')}" class="w-4 h-4"></i>`;
+        }
+
+        function copyToClipboard(text, message = 'Copied!') {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(message);
+            } catch (e) {
+                showToast('Copy failed');
+            }
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 2200);
+        }
+
+        function parseDuration(str) {
+            const parts = (str || '3:30').split(':').map(Number);
+            if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                return Math.max(10, parts[0] * 60 + parts[1]);
+            }
+            return 210;
+        }
+
+        function formatTime(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${m}:${r.toString().padStart(2, '0')}`;
+        }
+
+        // Subtle Ambient Web Audio Chord Loop (no external mp3 errors)
+        function startAmbientAudio() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const playChord = () => {
+                    if (!isPlaying) return;
+                    const freqs = [220, 261.63, 329.63, 392.00]; // Warm Am7 chord
+                    const now = audioCtx.currentTime;
+                    freqs.forEach(f => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(f, now);
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.exponentialRampToValueAtTime(0.015, now + 0.6);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 2.9);
+                    });
+                };
+                playChord();
+                clearInterval(ambientInterval);
+                ambientInterval = setInterval(playChord, 3000);
+            } catch (e) {
+                // Silent fallback if browser blocks Web Audio
+            }
+        }
+
+        function stopAmbientAudio() {
+            clearInterval(ambientInterval);
+        }
+
+        // Render Main Page from savedState
+        function renderPage() {
+            const p = savedState.profile;
+            const aes = savedState.aesthetic || DEFAULT_STATE.aesthetic;
+
+            // Glass Mode (Dark / Light)
+            document.documentElement.classList.toggle('dark', aes.mode !== 'light');
+
+            // Background Layer (Custom Image URL/Upload or Preset Gradient)
+            const bgLayer = document.getElementById('bgLayer');
+            const bgSrc = aes.bgUrl || p.bgUrl || '';
+            if (bgSrc) {
+                bgLayer.style.background = `url("${bgSrc}") center/cover no-repeat`;
+            } else {
+                bgLayer.style.background = aes.gradient || DEFAULT_STATE.aesthetic.gradient;
+            }
+
+            // Blur & Dimness Overlay
+            const bgOverlay = document.getElementById('bgOverlay');
+            bgOverlay.style.backdropFilter = `blur(${aes.blur ?? 18}px)`;
+            bgOverlay.style.webkitBackdropFilter = `blur(${aes.blur ?? 18}px)`;
+            const alpha = ((aes.dim ?? 35) / 100).toFixed(2);
+            bgOverlay.style.background = aes.mode === 'light'
+                ? `rgba(255, 255, 255, ${alpha})`
+                : `rgba(9, 13, 22, ${alpha})`;
+
+            // Apply Accent Color to primary buttons
+            const accent = aes.accent || '#6366f1';
+            document.getElementById('editProfileBtn').style.backgroundColor = accent;
+            document.getElementById('callBtn').style.backgroundColor = accent;
+            document.getElementById('profileAvatar').style.borderColor = accent;
+
+            // Header & Hero
+            document.getElementById('navHandle').textContent = p.handle || '@profile';
+            document.getElementById('profileHandleText').textContent = (p.handle || '@profile').replace(/^@/, '');
+            document.getElementById('profileName').textContent = p.name;
+            document.getElementById('profileAvatar').src = p.avatar || DEFAULT_STATE.profile.avatar;
+            document.getElementById('profileBio').textContent = p.bio;
+            document.getElementById('profileLocation').textContent = p.location;
+            document.getElementById('profileTagline').textContent = p.tagline || 'Status not set';
+
+            // Contact Card
+            const contactCard = document.getElementById('contactCard');
+            if (p.showPhone) {
+                contactCard.classList.remove('hidden');
+                const hasValidPhone = p.phone && p.phone !== 'Not set yet' && /\d/.test(p.phone);
+                const cleanTel = hasValidPhone ? p.phone.replace(/[^\d+]/g, '') : '';
+                const waNum = hasValidPhone ? p.phone.replace(/\D/g, '') : '';
+                document.getElementById('displayPhone').textContent = p.phone || 'Not set yet';
+                document.getElementById('callBtn').href = hasValidPhone ? `tel:${cleanTel}` : '#';
+                document.getElementById('smsBtn').href = hasValidPhone ? `sms:${cleanTel}` : '#';
+                document.getElementById('whatsappBtn').href = hasValidPhone ? `https://wa.me/${waNum}` : '#';
+                document.getElementById('copyPhoneBtn').onclick = () => copyToClipboard(hasValidPhone ? p.phone : 'Not set yet', hasValidPhone ? 'Copied!' : 'No number set yet');
+            } else {
+                contactCard.classList.add('hidden');
+            }
+
+            // Socials
+            document.getElementById('socialsGrid').innerHTML = savedState.socials.map(s => `
+                <div class="group flex items-center justify-between p-3 rounded-2xl glass-subtle hover:border-indigo-400/50 transition">
+                    <a href="${esc(s.url || '#')}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${esc(s.color || 'from-indigo-500 to-purple-600')} text-white flex items-center justify-center shrink-0">
+                            ${getSocialIconSvg(s.platform, s.icon)}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm truncate">${esc(s.platform)}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(s.handle)}</div>
+                        </div>
+                    </a>
+                    <button type="button" onclick="copyToClipboard('${esc(s.handle).replace(/'/g, "\\'")}', 'Copied!')"
+                            class="p-2 rounded-xl hover:bg-white/10 transition active:scale-90 shrink-0" title="Copy handle">
+                        <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-400"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            // Games
+            document.getElementById('gamesGrid').innerHTML = savedState.games.map(g => `
+                <div class="rounded-2xl p-3.5 glass-subtle flex flex-col justify-between gap-2.5 hover:border-cyan-400/50 transition">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm truncate">${esc(g.title)}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(g.platform)}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/25 shrink-0">${esc(g.rank)}</span>
+                    </div>
+                    <button type="button" onclick="copyToClipboard('${esc(g.tag).replace(/'/g, "\\'")}', 'Copied!')"
+                            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/10 dark:bg-black/30 hover:border-cyan-400/40 border border-transparent text-xs font-mono transition">
+                        <span class="truncate">${esc(g.tag)}</span>
+                        <i data-lucide="copy" class="w-3 h-3 text-slate-400 shrink-0 ml-2"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            renderMusicSection();
+            renderArtistsSection();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderMusicSection() {
+            const tracks = savedState.tracks;
+            if (!tracks.length) return;
+            const main = tracks[activeTrackIndex] || tracks[0];
+            const totalSec = parseDuration(main.duration);
+
+            document.getElementById('mainTrackCover').src = main.cover || 'https://placehold.co/240x240/1db954/ffffff?text=♪';
+            document.getElementById('mainTrackTitle').textContent = main.title;
+            document.getElementById('mainTrackArtist').textContent = main.artist;
+            document.getElementById('timeDuration').textContent = main.duration || formatTime(totalSec);
+            document.getElementById('timeElapsed').textContent = formatTime(progressSeconds);
+            document.getElementById('trackScrubber').max = totalSec;
+            document.getElementById('trackScrubber').value = progressSeconds;
+            document.getElementById('mainSpotifyLink').href = main.url || 'https://open.spotify.com';
+
+            const eq = document.getElementById('mainEqualizer');
+            eq.classList.toggle('playing', isPlaying);
+
+            const playIcon = document.getElementById('playPauseIcon');
+            playIcon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+
+            // Render 4 other tracks underneath
+            const queueHtml = tracks.map((t, idx) => {
+                if (idx === activeTrackIndex) return '';
+                return `
+                    <button type="button" onclick="selectTrack(${idx})"
+                            class="w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl glass-subtle hover:border-emerald-400/50 hover:bg-emerald-500/10 transition text-left group active:scale-[0.99]">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${esc(t.cover)}" alt="${esc(t.title)}"
+                                 onerror="this.src='https://placehold.co/80x80/1db954/ffffff?text=♪'"
+                                 class="w-11 h-11 rounded-xl object-cover shrink-0 bg-emerald-600/20">
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm truncate group-hover:text-emerald-400 transition-colors">${esc(t.title)}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(t.artist)}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0 pr-1">
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${esc(t.duration)}</span>
+                            <div class="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-slate-950 transition">
+                                <i data-lucide="play" class="w-3.5 h-3.5 fill-current ml-0.5"></i>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('queueTracksList').innerHTML = queueHtml;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderArtistsSection() {
+            const artists = savedState.artists;
+            document.getElementById('topArtistsList').innerHTML = artists.map((a, i) => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl glass-subtle hover:border-fuchsia-400/50 transition group">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-6 text-center font-extrabold text-sm ${i === 0 ? 'text-amber-400' : 'text-slate-400'}">#${i + 1}</span>
+                        <img src="${esc(a.photo)}" alt="${esc(a.name)}"
+                             onerror="this.src='https://placehold.co/100x100/6366f1/ffffff?text=${encodeURIComponent((a.name || 'A').slice(0,2).toUpperCase())}'"
+                             class="w-12 h-12 rounded-full object-cover border border-white/15 shrink-0 bg-indigo-500/30">
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm truncate group-hover:text-fuchsia-400 transition-colors">${esc(a.name)}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(a.genre)}</div>
+                        </div>
+                    </div>
+                    <a href="${esc(a.url || 'https://open.spotify.com')}" target="_blank" rel="noopener noreferrer"
+                       class="p-2 rounded-xl glass-subtle hover:border-emerald-400/50 hover:text-emerald-400 transition shrink-0" title="Open on Spotify">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function selectTrack(index) {
+            activeTrackIndex = index;
+            progressSeconds = 0;
+            isPlaying = true;
+            startProgressLoop();
+            startAmbientAudio();
+            renderMusicSection();
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                startProgressLoop();
+                startAmbientAudio();
+            } else {
+                clearInterval(progressTimer);
+                stopAmbientAudio();
+            }
+            renderMusicSection();
+        }
+
+        function startProgressLoop() {
+            clearInterval(progressTimer);
+            progressTimer = setInterval(() => {
+                if (!isPlaying) return;
+                const totalSec = parseDuration(savedState.tracks[activeTrackIndex]?.duration);
+                progressSeconds++;
+                if (progressSeconds >= totalSec) {
+                    activeTrackIndex = (activeTrackIndex + 1) % savedState.tracks.length;
+                    progressSeconds = 0;
+                    renderMusicSection();
+                } else {
+                    document.getElementById('timeElapsed').textContent = formatTime(progressSeconds);
+                    document.getElementById('trackScrubber').value = progressSeconds;
+                }
+            }, 1000);
+        }
+
+        document.getElementById('playPauseBtn').addEventListener('click', togglePlay);
+        document.getElementById('prevTrackBtn').addEventListener('click', () => {
+            activeTrackIndex = (activeTrackIndex - 1 + savedState.tracks.length) % savedState.tracks.length;
+            progressSeconds = 0;
+            renderMusicSection();
+        });
+        document.getElementById('nextTrackBtn').addEventListener('click', () => {
+            activeTrackIndex = (activeTrackIndex + 1) % savedState.tracks.length;
+            progressSeconds = 0;
+            renderMusicSection();
+        });
+        document.getElementById('trackScrubber').addEventListener('input', e => {
+            progressSeconds = Number(e.target.value);
+            document.getElementById('timeElapsed').textContent = formatTime(progressSeconds);
+        });
+
+        // Theme Toggle
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const isNowDark = document.documentElement.classList.toggle('dark');
+            savedState.aesthetic.mode = isNowDark ? 'dark' : 'light';
+            persistState();
+            renderPage();
+        });
+
+        // Share Button
+        document.getElementById('shareBtn').addEventListener('click', () => {
+            copyToClipboard(window.location.href, 'Link copied!');
+        });
+
+        // ========== EDIT PROFILE MODAL (DRAFT-BASED) ==========
+        const editModal = document.getElementById('editModal');
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabId;
+                btn.classList.toggle('bg-white/15', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('text-slate-400', !active);
+            });
+        }
+
+        function renderDraftAesthetic() {
+            const aes = draftState.aesthetic;
+            const preset = AESTHETIC_PRESETS.find(x => x.id === aes.presetId);
+            document.getElementById('activePresetLabel').textContent = preset ? preset.name : 'Custom';
+
+            document.getElementById('presetGrid').innerHTML = AESTHETIC_PRESETS.map(p => {
+                const selected = aes.presetId === p.id && !aes.bgUrl;
+                return `
+                    <button type="button" onclick="selectDraftPreset('${p.id}')"
+                            class="group rounded-2xl p-2 border transition text-left ${selected ? 'border-indigo-400 bg-white/10 ring-2 ring-indigo-500/40' : 'border-white/10 bg-white/5 hover:border-white/25'}">
+                        <div class="h-10 rounded-xl mb-1.5 shadow-inner" style="background: ${p.bg}"></div>
+                        <div class="text-[11px] font-semibold truncate">${esc(p.name)}</div>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('dBgUrl').value = aes.bgUrl || '';
+            document.getElementById('dBlur').value = aes.blur ?? 18;
+            document.getElementById('dBlurVal').textContent = `${aes.blur ?? 18}px`;
+            document.getElementById('dDim').value = aes.dim ?? 35;
+            document.getElementById('dDimVal').textContent = `${aes.dim ?? 35}%`;
+            document.getElementById('dAccent').value = aes.accent || '#6366f1';
+            document.getElementById('dAccentHex').textContent = aes.accent || '#6366f1';
+
+            const darkBtn = document.getElementById('glassDarkBtn');
+            const lightBtn = document.getElementById('glassLightBtn');
+            const isDark = aes.mode !== 'light';
+            darkBtn.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${isDark ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+            lightBtn.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${!isDark ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+        }
+
+        function selectDraftPreset(id) {
+            const p = AESTHETIC_PRESETS.find(x => x.id === id);
+            if (!p || !draftState) return;
+            draftState.aesthetic = {
+                ...draftState.aesthetic,
+                presetId: p.id,
+                gradient: p.bg,
+                bgUrl: '',
+                accent: p.accent,
+                mode: p.mode,
+                blur: p.blur,
+                dim: p.dim
+            };
+            renderDraftAesthetic();
+        }
+
+        // Bind Aesthetic Tab Inputs to draftState only
+        document.getElementById('dBgUrl').addEventListener('input', e => {
+            if (!draftState) return;
+            draftState.aesthetic.bgUrl = e.target.value.trim();
+        });
+        document.getElementById('dBgFile').addEventListener('change', e => {
+            const file = e.target.files?.[0];
+            if (!file || !draftState) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                draftState.aesthetic.bgUrl = ev.target.result;
+                document.getElementById('dBgUrl').value = '';
+                showToast('Image loaded (click Save Changes)');
+            };
+            reader.readAsDataURL(file);
+        });
+        document.getElementById('clearBgBtn').addEventListener('click', () => {
+            if (!draftState) return;
+            draftState.aesthetic.bgUrl = '';
+            document.getElementById('dBgUrl').value = '';
+            document.getElementById('dBgFile').value = '';
+            renderDraftAesthetic();
+        });
+        document.getElementById('dBlur').addEventListener('input', e => {
+            if (!draftState) return;
+            draftState.aesthetic.blur = Number(e.target.value);
+            document.getElementById('dBlurVal').textContent = `${e.target.value}px`;
+        });
+        document.getElementById('dDim').addEventListener('input', e => {
+            if (!draftState) return;
+            draftState.aesthetic.dim = Number(e.target.value);
+            document.getElementById('dDimVal').textContent = `${e.target.value}%`;
+        });
+        document.getElementById('dAccent').addEventListener('input', e => {
+            if (!draftState) return;
+            draftState.aesthetic.accent = e.target.value;
+            document.getElementById('dAccentHex').textContent = e.target.value;
+        });
+        document.getElementById('glassDarkBtn').addEventListener('click', () => {
+            if (!draftState) return;
+            draftState.aesthetic.mode = 'dark';
+            renderDraftAesthetic();
+        });
+        document.getElementById('glassLightBtn').addEventListener('click', () => {
+            if (!draftState) return;
+            draftState.aesthetic.mode = 'light';
+            renderDraftAesthetic();
+        });
+
+        function renderDraftSocials() {
+            const container = document.getElementById('draftSocialsList');
+            if (!container || !draftState) return;
+            container.innerHTML = draftState.socials.map((s, idx) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 items-center">
+                    <input type="text" placeholder="Platform" value="${esc(s.platform)}"
+                           oninput="draftState.socials[${idx}].platform = this.value"
+                           class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                    <input type="text" placeholder="Handle" value="${esc(s.handle)}"
+                           oninput="draftState.socials[${idx}].handle = this.value"
+                           class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                    <input type="url" placeholder="https://..." value="${esc(s.url)}"
+                           oninput="draftState.socials[${idx}].url = this.value"
+                           class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                    <button type="button" onclick="draftState.socials.splice(${idx}, 1); renderDraftSocials();"
+                            class="sm:col-span-1 p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 flex items-center justify-center transition" title="Remove">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderDraftGames() {
+            const container = document.getElementById('draftGamesList');
+            if (!container || !draftState) return;
+            container.innerHTML = draftState.games.map((g, idx) => `
+                <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 items-center">
+                    <input type="text" placeholder="Game Title" value="${esc(g.title)}"
+                           oninput="draftState.games[${idx}].title = this.value"
+                           class="col-span-2 sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <input type="text" placeholder="Rank" value="${esc(g.rank)}"
+                           oninput="draftState.games[${idx}].rank = this.value"
+                           class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <input type="text" placeholder="Platform" value="${esc(g.platform)}"
+                           oninput="draftState.games[${idx}].platform = this.value"
+                           class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <input type="text" placeholder="Tag / ID" value="${esc(g.tag)}"
+                           oninput="draftState.games[${idx}].tag = this.value"
+                           class="col-span-2 sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <button type="button" onclick="draftState.games.splice(${idx}, 1); renderDraftGames();"
+                            class="col-span-2 sm:col-span-1 p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 flex items-center justify-center transition" title="Remove">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderDraftTracks() {
+            const container = document.getElementById('draftTracksList');
+            if (!container || !draftState) return;
+            container.innerHTML = draftState.tracks.map((t, idx) => `
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                    <div class="text-[11px] font-bold text-emerald-400">${idx === 0 ? 'Track #1 (Main Player)' : `Track #${idx + 1} (Queue)`}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input type="text" placeholder="Title" value="${esc(t.title)}"
+                               oninput="draftState.tracks[${idx}].title = this.value"
+                               class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input type="text" placeholder="Artist" value="${esc(t.artist)}"
+                               oninput="draftState.tracks[${idx}].artist = this.value"
+                               class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input type="text" placeholder="3:45" value="${esc(t.duration)}"
+                               oninput="draftState.tracks[${idx}].duration = this.value"
+                               class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input type="url" placeholder="Cover Image URL" value="${esc(t.cover)}"
+                               oninput="draftState.tracks[${idx}].cover = this.value"
+                               class="sm:col-span-6 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input type="url" placeholder="Spotify URL" value="${esc(t.url)}"
+                               oninput="draftState.tracks[${idx}].url = this.value"
+                               class="sm:col-span-6 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDraftArtists() {
+            const container = document.getElementById('draftArtistsList');
+            if (!container || !draftState) return;
+            container.innerHTML = draftState.artists.map((a, idx) => `
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                    <div class="text-[11px] font-bold text-fuchsia-400">Artist #${idx + 1}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input type="text" placeholder="Artist Name" value="${esc(a.name)}"
+                               oninput="draftState.artists[${idx}].name = this.value"
+                               class="sm:col-span-6 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                        <input type="text" placeholder="Genre" value="${esc(a.genre)}"
+                               oninput="draftState.artists[${idx}].genre = this.value"
+                               class="sm:col-span-6 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                        <input type="url" placeholder="Photo URL" value="${esc(a.photo)}"
+                               oninput="draftState.artists[${idx}].photo = this.value"
+                               class="sm:col-span-6 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                        <input type="url" placeholder="Spotify URL" value="${esc(a.url)}"
+                               oninput="draftState.artists[${idx}].url = this.value"
+                               class="sm:col-span-6 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Wire up modal tab buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        function openEditModal() {
+            // Create a fresh temporary draft copy so live profile is untouched
+            draftState = deepClone(savedState);
+
+            document.getElementById('dName').value = draftState.profile.name;
+            document.getElementById('dHandle').value = draftState.profile.handle;
+            document.getElementById('dTagline').value = draftState.profile.tagline;
+            document.getElementById('dLocation').value = draftState.profile.location;
+            document.getElementById('dAvatar').value = draftState.profile.avatar;
+            document.getElementById('dBio').value = draftState.profile.bio;
+            document.getElementById('dPhone').value = draftState.profile.phone;
+            document.getElementById('dShowPhone').checked = draftState.profile.showPhone;
+
+            renderDraftAesthetic();
+            renderDraftSocials();
+            renderDraftGames();
+            renderDraftTracks();
+            renderDraftArtists();
+
+            switchTab('profile');
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function discardAndCloseModal() {
+            draftState = null; // Cleanly discard all unsaved edits
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+            showToast('Changes discarded');
+        }
+
+        function saveModalChanges() {
+            if (!draftState) return;
+            draftState.profile.name = document.getElementById('dName').value.trim() || 'Your Name';
+            draftState.profile.handle = document.getElementById('dHandle').value.trim() || '@profile';
+            draftState.profile.tagline = document.getElementById('dTagline').value.trim() || 'Online';
+            draftState.profile.location = document.getElementById('dLocation').value.trim();
+            draftState.profile.avatar = document.getElementById('dAvatar').value.trim() || DEFAULT_STATE.profile.avatar;
+            draftState.profile.bio = document.getElementById('dBio').value.trim();
+            draftState.profile.phone = document.getElementById('dPhone').value.trim();
+            draftState.profile.showPhone = document.getElementById('dShowPhone').checked;
+            draftState.profile.bgUrl = draftState.aesthetic.bgUrl || '';
+
+            draftState.socials = draftState.socials.filter(s => s.platform.trim());
+            draftState.games = draftState.games.filter(g => g.title.trim());
+
+            // Commit draft to savedState and localStorage
+            savedState = deepClone(draftState);
+            draftState = null;
+            persistState();
+            renderPage();
+
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+            showToast('Saved!');
+        }
+
+        document.getElementById('editProfileBtn').addEventListener('click', openEditModal);
+        document.getElementById('discardBtn').addEventListener('click', discardAndCloseModal);
+        document.getElementById('modalCloseX').addEventListener('click', discardAndCloseModal);
+        document.getElementById('saveChangesBtn').addEventListener('click', saveModalChanges);
+        editModal.addEventListener('click', e => {
+            if (e.target === editModal) discardAndCloseModal();
+        });
+
+        document.getElementById('addSocialBtn').addEventListener('click', () => {
+            draftState.socials.push({ platform: '', handle: '', url: '', icon: 'link', color: 'from-indigo-500 to-purple-600' });
+            renderDraftSocials();
+        });
+        document.getElementById('addGameBtn').addEventListener('click', () => {
+            draftState.games.push({ title: '', rank: 'Casual', platform: 'PC', tag: '' });
+            renderDraftGames();
+        });
+
+        // Initial Render
+        renderPage();
+    </script>
+</body>
+</html>
